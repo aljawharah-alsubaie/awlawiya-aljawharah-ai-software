@@ -35,7 +35,7 @@ Example request:
 {"hours_open": 2, "followups": 0, "service_interrupted": false}
 ```
 
-Observed result in the Day 1 notebook test run (commit PASTE_COMMIT_SHA_HERE):
+Observed result in the Day 1 notebook test run (commit afeb5e7):
 
 ```text
 8 passed
