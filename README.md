@@ -56,4 +56,3 @@ stays up (`/health` returns `200`) but reports that it cannot predict yet.
 
 ## Architecture and evidence
 
-Links will be added as the workshop progresses.
