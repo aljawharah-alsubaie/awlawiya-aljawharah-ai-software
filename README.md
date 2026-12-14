@@ -48,11 +48,46 @@ The `422` line comes from a request with `"followups": "0"`. The `503` line come
 from starting the service with a model file that does not exist: the process
 stays up (`/health` returns `200`) but reports that it cannot predict yet.
 
+## Container and Compose (Day 2)
+
+The service runs in a Docker image as a non-root user (`USER 10001`). Docker
+Compose starts the API, waits until `/ready` reports the model is loaded, then
+runs an HTTP smoke test against the running container.
+
+```text
+Your machine              Container
+127.0.0.1:8081   ──►   api:8000   (uvicorn)
+```
+
+The host port is bound to `127.0.0.1`, so the service is reachable only from
+the same machine. Inside the Compose network, the smoke test calls
+`http://api:8000`, so the container port stays `8000`.
+
+Verified in GitHub Actions on commit `7c2b218`
+([run #9](https://github.com/aljawharah-alsubaie/awlawiya-aljawharah-ai-software/actions/runs/49224957191)):
+
+```text
+Install and test               passed
+Run Compose acceptance         passed (HTTP smoke against the running container)
+PASS host address=127.0.0.1:8081
+PASS OCI title=Awlawiya ticket priority service
+```
+
+To run it locally with Docker, download the `awlawiya-stage-2` artifact from
+that run, extract it, and run:
+
+```sh
+docker compose up --build --wait api
+docker compose run --rm --no-deps smoke
+docker compose down -v
+```
+
 ## Status
 
 - [x] Day 1: model API with validation and tests
-- [ ] Day 2: container and Compose verification
+- [x] Day 2: container and Compose verification
 - [ ] Day 3: pull request review and release
 
 ## Architecture and evidence
 
+See [ARCHITECTURE.md](ARCHITECTURE.md).
