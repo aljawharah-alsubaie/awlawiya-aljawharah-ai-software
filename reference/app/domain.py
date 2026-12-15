@@ -1,5 +1,8 @@
-from dataclasses import dataclass
+# project-file
+write('app/domain.py', r'''from dataclasses import dataclass
 from typing import Literal, Protocol
+
+HIGH_PRIORITY_THRESHOLD = 0.5
 
 
 @dataclass(frozen=True)
@@ -25,4 +28,7 @@ class Predictor(Protocol):
 
 def predict(ticket: Ticket, model: Predictor) -> Prediction:
     score = model.score(ticket)
-    return Prediction("high" if score >= 0.5 else "normal", round(score, 6), model.version)
+    return Prediction(
+        "high" if score >= HIGH_PRIORITY_THRESHOLD else "normal", round(score, 6), model.version
+    )
+''')
