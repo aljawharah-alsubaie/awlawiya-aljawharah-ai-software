@@ -1,6 +1,7 @@
-from dataclasses import dataclass
+# project-file
+write('tests/test_core.py', r'''from dataclasses import dataclass
 
-from app.domain import Ticket, predict
+from app.domain import HIGH_PRIORITY_THRESHOLD, Ticket, predict
 
 
 @dataclass
@@ -13,6 +14,8 @@ class DummyModel:
 
 
 def test_threshold_boundary():
+    assert HIGH_PRIORITY_THRESHOLD == 0.5
     ticket = Ticket(1, 0, False)
     assert predict(ticket, DummyModel(0.499)).priority == "normal"
-    assert predict(ticket, DummyModel(0.5)).priority == "high"
+    assert predict(ticket, DummyModel(HIGH_PRIORITY_THRESHOLD)).priority == "high"
+''')
