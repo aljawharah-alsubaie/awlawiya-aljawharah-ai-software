@@ -90,7 +90,42 @@ normal project, then installs it, runs the tests, builds the image and checks
 it over HTTP. So the notebook is what I edit, and Actions is what proves it
 works on a clean machine.
 
-## Still to come
+## From a change to a published image
 
-On Day 3 I will add how a change travels from my branch to a reviewed pull
-request, a release tag, and a published image.
+This is the path every change takes before it can reach anyone:
+
+```mermaid
+flowchart LR
+    A[Edit notebook in Colab] --> B[Commit to workshop/aljawharah]
+    B --> C[CI: compile, tests, Ruff, mypy, review gate, Compose]
+    C --> D[Pull request + peer review]
+    D --> E[Merge into main]
+    E --> F[Tag v1.0.0]
+    F --> G[Publish image to GHCR by digest]
+    G --> H[Temporary staging: pull the same digest and run HTTP checks]
+```
+
+- **Fail fast.** The cheapest check runs first: `python -m compileall` stops a
+  syntax error in seconds, before installing packages and running tests.
+- **The review is a gate, not a comment.** At `STAGE = 3`, CI fails until
+  `REVIEW.md` says `Reviewer decision: accept`, so nothing merges without a
+  real review.
+- **Proven on purpose.** I broke the threshold (`>=` to `>`) once and CI
+  stopped it at `test_threshold_boundary` before it could reach `main`.
+- **Only `main` can be released.** The publish job checks that the tag points
+  to a commit on `main`, that the tag looks like `vX.Y.Z`, and that the
+  notebook is at stage 3.
+- **A digest, not a name.** A tag like `v1.0.0` could be moved; a digest
+  (`@sha256:...`) can never point to different content. Staging pulls the
+  exact digest that was published, so what was tested is what was released.
+
+## What is source and what is generated
+
+| Kind | Where | Who changes it |
+|---|---|---|
+| Source | `notebooks/Awlawiya.ipynb`, `.github/workflows/workshop.yml`, `README.md`, `ARCHITECTURE.md` | Me, through commits |
+| Generated | `app/`, `model/`, `tests/`, `scripts/`, `Dockerfile`, `compose.yaml` in the `awlawiya-stage-3` artifact | `tools/materialize.py`, on every run |
+| Published | `ghcr.io/aljawharah-alsubaie/awlawiya-aljawharah-ai-software@sha256:01501c15...` | The publish job, only on a release tag |
+
+I never copy the generated files into the repository by hand, so there is only
+one place where the code can change.
